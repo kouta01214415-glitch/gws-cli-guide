@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Google Workspace CLI 完全セットアップガイド</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --green: #097969;
+  --green-light: #0a9a82;
+  --green-bg: #e8f5f0;
+  --green-bg-subtle: #f0faf6;
+  --yellow-bg: #fef9e7;
+  --yellow-border: #f0c36d;
+  --red-bg: #fdf0f0;
+  --red-border: #e74c3c;
+  --blue-bg: #eef4ff;
+  --blue-border: #5b8def;
+  --gray-50: #f9fafb;
+  --gray-100: #f3f4f6;
+  --gray-200: #e5e7eb;
+  --gray-300: #d1d5db;
+  --gray-500: #6b7280;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --code-bg: #1e1e2e;
+  --code-text: #cdd6f4;
+  --radius: 12px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.06);
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Noto Sans JP', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--gray-800);
+  background: #ffffff;
+  line-height: 1.8;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ===== ナビゲーション ===== */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255,255,255,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gray-200);
+  z-index: 100;
+  padding: 0 24px;
+}
+.nav-inner {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+.nav-title {
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--gray-900);
+}
+.nav-title span { color: var(--green); }
+.nav-progress {
+  height: 3px;
+  background: var(--green);
+  width: 0%;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  transition: width 0.1s;
+}
+.nav-links {
+  display: flex;
+  gap: 20px;
+  list-style: none;
+}
+.nav-links a {
+  font-size: 13px;
+  color: var(--gray-500);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--green); }
+
+/* ===== ヒーロー ===== */
+.hero {
+  padding: 140px 24px 80px;
+  text-align: center;
+  background: linear-gradient(180deg, var(--green-bg-subtle) 0%, #fff 100%);
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--green-bg);
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+}
+.hero-badge::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+}
+.hero h1 {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(28px, 5vw, 48px);
+  font-weight: 800;
+  color: var(--gray-900);
+  line-height: 1.2;
+  margin-bottom: 16px;
+  letter-spacing: -0.02em;
+}
+.hero h1 span { color: var(--green); }
+.hero p {
+  font-size: clamp(16px, 2.5vw, 20px);
+  color: var(--gray-500);
+  max-width: 600px;
+  margin: 0 auto 32px;
+  line-height: 1.6;
+}
+.hero-meta {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+.hero-meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--gray-500);
+}
+.hero-meta-item svg { flex-shrink: 0; }
+
+/* ===== メインコンテンツ ===== */
+.container {
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ===== セクション ===== */
+section {
+  padding: 64px 0;
+  border-bottom: 1px solid var(--gray-100);
+}
+section:last-of-type { border-bottom: none; }
+
+.section-number {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+
+h2 {
+  font-family: 'Inter', sans-serif;
+  font-size: clamp(22px, 3.5vw, 30px);
+  font-weight: 700;
+  color: var(--gray-900);
+  margin-bottom: 20px;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin: 32px 0 12px;
+}
+
+p { margin-bottom: 16px; }
+
+/* ===== サービスグリッド ===== */
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+.service-card {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  text-align: center;
+  transition: all 0.2s;
+}
+.service-card:hover {
+  border-color: var(--green);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+.service-icon {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+.service-name {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--gray-900);
+}
+.service-desc {
+  font-size: 12px;
+  color: var(--gray-500);
+  margin-top: 4px;
+}
+
+/* ===== メリットカード ===== */
+.merit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.merit-card {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.merit-card h4 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--gray-900);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.merit-card p {
+  font-size: 14px;
+  color: var(--gray-500);
+  margin: 0;
+  line-height: 1.7;
+}
+
+/* ===== 前提条件リスト ===== */
+.prereq-list {
+  list-style: none;
+  margin: 24px 0;
+}
+.prereq-list li {
+  padding: 16px 20px;
+  background: var(--gray-50);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+}
+.prereq-list li .check {
+  color: var(--green);
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* ===== ステップカード ===== */
+.step-card {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin: 24px 0;
+  box-shadow: var(--shadow);
+}
+.step-card h4 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--gray-900);
+}
+
+/* ===== コードブロック ===== */
+.code-block {
+  background: var(--code-bg);
+  border-radius: 10px;
+  margin: 16px 0;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(255,255,255,0.05);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.code-header span {
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  font-family: 'Inter', sans-serif;
+}
+.code-copy {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: rgba(255,255,255,0.5);
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Inter', sans-serif;
+  transition: all 0.2s;
+}
+.code-copy:hover { background: rgba(255,255,255,0.15); color: #fff; }
+.code-copy.copied { color: var(--green-light); }
+pre {
+  padding: 16px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--code-text);
+}
+pre .comment { color: #6c7086; }
+pre .command { color: #89b4fa; }
+pre .flag { color: #fab387; }
+pre .string { color: #a6e3a1; }
+pre .output { color: #6c7086; font-style: italic; }
+
+/* インラインコード */
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9em;
+  background: var(--gray-100);
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: var(--green);
+}
+
+/* ===== アラートボックス ===== */
+.alert {
+  padding: 16px 20px;
+  border-radius: var(--radius);
+  margin: 20px 0;
+  font-size: 14px;
+  line-height: 1.7;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.alert-icon { font-size: 18px; flex-shrink: 0; margin-top: 2px; }
+.alert-warning {
+  background: var(--yellow-bg);
+  border-left: 4px solid var(--yellow-border);
+}
+.alert-danger {
+  background: var(--red-bg);
+  border-left: 4px solid var(--red-border);
+}
+.alert-info {
+  background: var(--blue-bg);
+  border-left: 4px solid var(--blue-border);
+}
+.alert-success {
+  background: var(--green-bg);
+  border-left: 4px solid var(--green);
+}
+.alert strong { color: var(--gray-900); }
+
+/* ===== タブ切り替え ===== */
+.tabs {
+  margin: 20px 0;
+}
+.tab-buttons {
+  display: flex;
+  gap: 4px;
+  background: var(--gray-100);
+  padding: 4px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  flex: 1;
+  min-width: 100px;
+  padding: 8px 16px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-500);
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.2s;
+  font-family: 'Noto Sans JP', sans-serif;
+}
+.tab-btn.active {
+  background: #fff;
+  color: var(--gray-900);
+  box-shadow: var(--shadow);
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* ===== 手順リスト ===== */
+.steps-list {
+  counter-reset: step;
+  list-style: none;
+  margin: 16px 0;
+}
+.steps-list li {
+  counter-increment: step;
+  padding: 12px 0 12px 48px;
+  position: relative;
+  font-size: 15px;
+  border-bottom: 1px solid var(--gray-100);
+}
+.steps-list li:last-child { border-bottom: none; }
+.steps-list li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 12px;
+  width: 32px;
+  height: 32px;
+  background: var(--green-bg);
+  color: var(--green);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 14px;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ===== 活用例テーブル ===== */
+.use-case-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin: 24px 0;
+}
+.use-case {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+.use-case-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--gray-900);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.use-case p {
+  font-size: 14px;
+  color: var(--gray-500);
+  margin-bottom: 12px;
+}
+
+/* ===== トラブルシューティング ===== */
+.troubleshoot {
+  margin: 24px 0;
+}
+.troubleshoot-item {
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  overflow: hidden;
+}
+.troubleshoot-header {
+  padding: 16px 20px;
+  background: var(--gray-50);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 500;
+  font-size: 14px;
+  user-select: none;
+}
+.troubleshoot-header:hover { background: var(--gray-100); }
+.troubleshoot-arrow {
+  transition: transform 0.2s;
+  color: var(--gray-500);
+}
+.troubleshoot-item.open .troubleshoot-arrow { transform: rotate(180deg); }
+.troubleshoot-body {
+  display: none;
+  padding: 16px 20px;
+  font-size: 14px;
+  border-top: 1px solid var(--gray-200);
+}
+.troubleshoot-item.open .troubleshoot-body { display: block; }
+.error-tag {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  background: var(--red-bg);
+  color: var(--red-border);
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-right: 8px;
+}
+
+/* ===== フッター ===== */
+footer {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--gray-500);
+  font-size: 13px;
+  border-top: 1px solid var(--gray-100);
+}
+footer a {
+  color: var(--green);
+  text-decoration: none;
+}
+
+/* ===== TOC ===== */
+.toc {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  margin: 40px 0;
+}
+.toc h3 {
+  margin: 0 0 16px;
+  font-size: 15px;
+}
+.toc ol {
+  padding-left: 20px;
+}
+.toc li {
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+.toc a {
+  color: var(--gray-700);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+.toc a:hover { color: var(--green); }
+
+/* ===== レスポンシブ ===== */
+@media (max-width: 640px) {
+  .nav-links { display: none; }
+  .hero { padding: 120px 20px 60px; }
+  .hero-meta { gap: 16px; }
+  section { padding: 48px 0; }
+  .service-grid { grid-template-columns: repeat(2, 1fr); }
+  .merit-grid { grid-template-columns: 1fr; }
+  .step-card { padding: 20px; }
+  pre { font-size: 12px; padding: 12px; }
+  .tab-buttons { flex-direction: column; }
+  .tab-btn { min-width: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ナビゲーション -->
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-title"><span>GWS</span> CLI Setup Guide</div>
+    <ul class="nav-links">
+      <li><a href="#what-is-gws">GWS CLIとは</a></li>
+      <li><a href="#setup">セットアップ</a></li>
+      <li><a href="#use-cases">活用例</a></li>
+      <li><a href="#troubleshoot">トラブル対処</a></li>
+    </ul>
+  </div>
+  <div class="nav-progress" id="navProgress"></div>
+</nav>
+
+<!-- ヒーロー -->
+<header class="hero">
+  <div class="hero-badge">完全ガイド</div>
+  <h1>Google Workspace <span>CLI</span><br>完全セットアップガイド</h1>
+  <p>Drive・Gmail・Calendar・Sheetsを<br>ターミナルから自由に操作しよう</p>
+  <div class="hero-meta">
+    <div class="hero-meta-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      約15分
+    </div>
+    <div class="hero-meta-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      初心者OK
+    </div>
+    <div class="hero-meta-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      Mac / Windows / Linux
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- 目次 -->
+  <div class="toc">
+    <h3>目次</h3>
+    <ol>
+      <li><a href="#what-is-gws">GWS CLIとは？</a></li>
+      <li><a href="#prerequisites">必要なもの</a></li>
+      <li><a href="#step1">ステップ1: GWS CLIのインストール</a></li>
+      <li><a href="#step2">ステップ2: gcloud CLIのインストール</a></li>
+      <li><a href="#step3">ステップ3: Google Cloudプロジェクト作成</a></li>
+      <li><a href="#step4">ステップ4: OAuth認証の設定</a></li>
+      <li><a href="#step5">ステップ5: APIの有効化</a></li>
+      <li><a href="#step6">ステップ6: ログイン</a></li>
+      <li><a href="#test">動作テスト</a></li>
+      <li><a href="#use-cases">活用例</a></li>
+      <li><a href="#troubleshoot">トラブルシューティング</a></li>
+    </ol>
+  </div>
+
+  <!-- ===== GWS CLIとは ===== -->
+  <section id="what-is-gws">
+    <div class="section-number">Introduction</div>
+    <h2>GWS CLIとは？</h2>
+    <p>GWS CLI（<code>gws</code>コマンド）は、Google Workspaceの各サービスを<strong>ターミナル（コマンドライン）</strong>から操作できるツールです。ブラウザを開かなくても、コマンド1つでファイル操作やメール送信ができます。</p>
+
+    <div class="service-grid">
+      <div class="service-card">
+        <div class="service-icon">&#128193;</div>
+        <div class="service-name">Google Drive</div>
+        <div class="service-desc">ファイル管理・共有</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">&#9993;</div>
+        <div class="service-name">Gmail</div>
+        <div class="service-desc">メール送受信</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">&#128197;</div>
+        <div class="service-name">Calendar</div>
+        <div class="service-desc">予定管理</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">&#128202;</div>
+        <div class="service-name">Sheets</div>
+        <div class="service-desc">スプレッドシート</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">&#128196;</div>
+        <div class="service-name">Docs</div>
+        <div class="service-desc">ドキュメント</div>
+      </div>
+      <div class="service-card">
+        <div class="service-icon">&#128172;</div>
+        <div class="service-name">Chat</div>
+        <div class="service-desc">メッセージ</div>
+      </div>
+    </div>
+
+    <h3>なぜCLIで操作するの？</h3>
+    <div class="merit-grid">
+      <div class="merit-card">
+        <h4>&#9889; 自動化</h4>
+        <p>スクリプトやcronと組み合わせて、定期的なファイル整理やメール送信を完全自動化できる</p>
+      </div>
+      <div class="merit-card">
+        <h4>&#129302; AI連携</h4>
+        <p>Claude Code、Gemini等のAIツールからGoogle Workspaceを直接操作。AIエージェントのツールとして使える</p>
+      </div>
+      <div class="merit-card">
+        <h4>&#128640; 効率化</h4>
+        <p>ブラウザを開いてポチポチする代わりに、コマンド1行で完了。大量のファイル操作も一括処理</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 必要なもの ===== -->
+  <section id="prerequisites">
+    <div class="section-number">Prerequisites</div>
+    <h2>必要なもの</h2>
+    <ul class="prereq-list">
+      <li><span class="check">&#10003;</span><div><strong>Googleアカウント</strong><br><span style="color:var(--gray-500);font-size:14px">普段使っているGmailアカウントでOK</span></div></li>
+      <li><span class="check">&#10003;</span><div><strong>パソコン（Mac / Windows / Linux）</strong><br><span style="color:var(--gray-500);font-size:14px">どのOSでも対応しています</span></div></li>
+      <li><span class="check">&#10003;</span><div><strong>ターミナル</strong><br><span style="color:var(--gray-500);font-size:14px">Mac: 「ターミナル」アプリ（最初から入ってます）<br>Windows: 「PowerShell」または「コマンドプロンプト」</span></div></li>
+    </ul>
+
+    <div class="alert alert-info">
+      <span class="alert-icon">&#128161;</span>
+      <div><strong>ターミナルって何？</strong><br>パソコンに文字でコマンド（命令）を打ち込んで操作するアプリです。Macなら「アプリケーション」→「ユーティリティ」→「ターミナル」で開けます。</div>
+    </div>
+  </section>
+
+  <!-- ===== ステップ1 ===== -->
+  <section id="step1">
+    <div class="section-number">Step 1</div>
+    <h2>GWS CLIのインストール</h2>
+    <p>GWS CLIをパソコンにインストールします。2つの方法があります。</p>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" data-tab="npm-install">npm（推奨）</button>
+        <button class="tab-btn" data-tab="binary-install">バイナリ直接DL</button>
+      </div>
+
+      <div class="tab-content active" id="npm-install">
+        <p>Node.js 18以上がインストール済みなら、これが一番簡単です。</p>
+        <div class="code-block">
+          <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+          <pre><span class="comment"># Node.jsのバージョン確認（18以上ならOK）</span>
+<span class="command">node</span> <span class="flag">-v</span>
+
+<span class="comment"># GWS CLIをインストール</span>
+<span class="command">npm</span> install <span class="flag">-g</span> @googleworkspace/cli</pre>
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">&#128161;</span>
+          <div>Node.jsが入っていない場合は <a href="https://nodejs.org/" target="_blank" rel="noopener">nodejs.org</a> からダウンロードしてください。LTS版を選べばOKです。</div>
+        </div>
+        <div class="alert alert-warning">
+          <span class="alert-icon">&#9888;</span>
+          <div>Macで権限エラー（EACCES）が出た場合は <code>sudo npm install -g @googleworkspace/cli</code> を試すか、下のバイナリ直接DL方式を使ってください。</div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="binary-install">
+        <p>Node.jsが入っていない場合や、npmが使えない場合はこちら。</p>
+        <ol class="steps-list">
+          <li><a href="https://github.com/googleworkspace/cli/releases" target="_blank" rel="noopener">GitHub Releases</a> を開く</li>
+          <li>最新バージョンから自分のOS用のファイルをダウンロード：
+            <br><code>gws-aarch64-apple-darwin.tar.gz</code> → Mac (Apple Silicon / M1以降)
+            <br><code>gws-x86_64-apple-darwin.tar.gz</code> → Mac (Intel)
+            <br><code>gws-x86_64-pc-windows-msvc.zip</code> → Windows
+          </li>
+          <li>ダウンロードしたファイルを解凍</li>
+          <li>中にある <code>gws</code> ファイルをPATHが通った場所に配置</li>
+        </ol>
+        <div class="code-block">
+          <div class="code-header"><span>Mac / Linux</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+          <pre><span class="comment"># 解凍（ファイル名はDLしたものに置き換え）</span>
+<span class="command">tar</span> <span class="flag">-xzf</span> gws-aarch64-apple-darwin.tar.gz
+
+<span class="comment"># PATHの通った場所にコピー</span>
+<span class="command">mkdir</span> <span class="flag">-p</span> ~/bin
+<span class="command">cp</span> gws-aarch64-apple-darwin/gws ~/bin/
+
+<span class="comment"># PATHに追加（.zshrc or .bashrc）</span>
+<span class="command">echo</span> <span class="string">'export PATH="$HOME/bin:$PATH"'</span> >> ~/.zshrc
+<span class="command">source</span> ~/.zshrc</pre>
+        </div>
+      </div>
+    </div>
+
+    <h3>動作確認</h3>
+    <div class="code-block">
+      <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+      <pre><span class="command">gws</span> <span class="flag">--version</span>
+<span class="output"># → gws 0.11.1 と表示されればOK！</span></pre>
+    </div>
+  </section>
+
+  <!-- ===== ステップ2 ===== -->
+  <section id="step2">
+    <div class="section-number">Step 2</div>
+    <h2>gcloud CLIのインストール</h2>
+    <p>gcloud CLIは、Google Cloudの管理ツールです。GWS CLIの認証セットアップに使います。</p>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" data-tab="gcloud-mac">Mac</button>
+        <button class="tab-btn" data-tab="gcloud-win">Windows</button>
+        <button class="tab-btn" data-tab="gcloud-linux">Linux</button>
+      </div>
+
+      <div class="tab-content active" id="gcloud-mac">
+        <ol class="steps-list">
+          <li><a href="https://cloud.google.com/sdk/docs/install" target="_blank" rel="noopener">Google Cloud SDK ダウンロードページ</a>を開く</li>
+          <li>「macOS」タブ → 自分のMacに合ったものをダウンロード
+            <br>Apple Silicon (M1以降): <strong>ARM64</strong>
+            <br>Intel Mac: <strong>x86_64</strong>
+          </li>
+          <li>ダウンロードしたファイルを解凍し、ホームディレクトリに移動</li>
+          <li>インストールスクリプトを実行</li>
+        </ol>
+        <div class="code-block">
+          <div class="code-header"><span>Mac ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+          <pre><span class="comment"># Downloadsフォルダで解凍されたフォルダを移動</span>
+<span class="command">mv</span> ~/Downloads/google-cloud-sdk ~/
+
+<span class="comment"># インストール実行</span>
+~/google-cloud-sdk/<span class="command">install.sh</span></pre>
+        </div>
+        <div class="alert alert-info">
+          <span class="alert-icon">&#128161;</span>
+          <div><strong>インストール中に聞かれること：</strong>
+            <br>「Help improve the Google Cloud CLI?」 → <strong>N</strong>（No）
+            <br>「Modify profile to update your $PATH?」 → <strong>Y</strong>（Yes）&#x2190; 重要！
+            <br>「Enter a path to an rc file」 → そのまま<strong>Enter</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="gcloud-win">
+        <ol class="steps-list">
+          <li><a href="https://cloud.google.com/sdk/docs/install" target="_blank" rel="noopener">Google Cloud SDK ダウンロードページ</a>を開く</li>
+          <li>「Windows」タブ → インストーラー（.exe）をダウンロード</li>
+          <li>ダウンロードした .exe を実行してインストールウィザードに従う</li>
+          <li>インストール完了後、PowerShellを再起動</li>
+        </ol>
+      </div>
+
+      <div class="tab-content" id="gcloud-linux">
+        <div class="code-block">
+          <div class="code-header"><span>Linux</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+          <pre><span class="comment"># ダウンロード＆解凍</span>
+<span class="command">curl</span> <span class="flag">-O</span> https://dl.google.com/dl/cloudsdk/channels/rapid/downloads/google-cloud-cli-linux-x86_64.tar.gz
+<span class="command">tar</span> <span class="flag">-xzf</span> google-cloud-cli-linux-x86_64.tar.gz
+
+<span class="comment"># インストール</span>
+./google-cloud-sdk/<span class="command">install.sh</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <h3>動作確認</h3>
+    <div class="alert alert-warning">
+      <span class="alert-icon">&#9888;</span>
+      <div>インストール後は<strong>ターミナルを一度閉じて、新しく開いてから</strong>確認してください。</div>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+      <pre><span class="command">gcloud</span> <span class="flag">--version</span>
+<span class="output"># → Google Cloud SDK xxx.x.x と表示されればOK！</span></pre>
+    </div>
+  </section>
+
+  <!-- ===== ステップ3 ===== -->
+  <section id="step3">
+    <div class="section-number">Step 3</div>
+    <h2>Google Cloudプロジェクト作成</h2>
+    <p>GWS CLIを使うには、Google Cloud上に「プロジェクト」が必要です。まず自動セットアップを試しましょう。</p>
+
+    <div class="code-block">
+      <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+      <pre><span class="comment"># 自動セットアップ（ブラウザが開きます）</span>
+<span class="command">gws</span> auth setup</pre>
+    </div>
+
+    <p>ブラウザが開いたら、Googleアカウントでログインして許可してください。</p>
+
+    <div class="alert alert-info">
+      <span class="alert-icon">&#128161;</span>
+      <div>自動セットアップがうまくいけば、ステップ4・5はスキップして<a href="#step6">ステップ6</a>に進んでください。エラーが出た場合は次に進みます。</div>
+    </div>
+
+    <h3>手動でプロジェクトを作る場合</h3>
+    <p><code>gws auth setup</code> でエラーが出た場合は、手動で作成します。</p>
+
+    <div class="code-block">
+      <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+      <pre><span class="comment"># gcloudにログイン（ブラウザが開きます）</span>
+<span class="command">gcloud</span> auth login
+
+<span class="comment"># プロジェクトを作成（名前は自由に変更OK）</span>
+<span class="command">gcloud</span> projects create <span class="string">my-gws-cli-project</span> <span class="flag">--name</span>=<span class="string">"GWS CLI"</span>
+
+<span class="comment"># 作成したプロジェクトをデフォルトに設定</span>
+<span class="command">gcloud</span> config set project <span class="string">my-gws-cli-project</span></pre>
+    </div>
+
+    <div class="alert alert-warning">
+      <span class="alert-icon">&#9888;</span>
+      <div>プロジェクトIDは世界中でユニークである必要があります。<code>my-gws-cli-project</code> が使えない場合は、末尾に数字を追加するなどしてください（例: <code>my-gws-cli-project-2026</code>）。</div>
+    </div>
+  </section>
+
+  <!-- ===== ステップ4 ===== -->
+  <section id="step4">
+    <div class="section-number">Step 4</div>
+    <h2>OAuth認証の設定</h2>
+    <p>Google Cloud Consoleでの設定が必要です。ブラウザで操作します。</p>
+
+    <h3>4-1. OAuth同意画面の設定</h3>
+    <ol class="steps-list">
+      <li><a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">OAuth同意画面</a>をブラウザで開く<br><span style="color:var(--gray-500);font-size:13px">上部でプロジェクトが正しいか確認すること</span></li>
+      <li>User Type → 「<strong>External</strong>（外部）」を選択 → 「作成」</li>
+      <li>アプリ名 → <code>gws CLI</code> と入力</li>
+      <li>ユーザーサポートメール → 自分のメールアドレスを選択</li>
+      <li>一番下の「デベロッパーの連絡先メールアドレス」 → 自分のメールアドレスを入力</li>
+      <li>「保存して次へ」を3回クリック（途中の画面はスキップでOK）</li>
+    </ol>
+
+    <div class="alert alert-danger">
+      <span class="alert-icon">&#127785;</span>
+      <div><strong>超重要！ これを忘れると認証エラーになります：</strong>
+        <br><br>OAuth同意画面の「<strong>テストユーザー</strong>」セクションで、<strong>「+ ADD USERS」をクリックして、自分のGmailアドレスを追加</strong>してください。
+        <br><br>これを忘れると <code>403: access_denied</code>（アクセスをブロック）エラーが出ます。
+      </div>
+    </div>
+
+    <h3>4-2. OAuthクライアントIDの作成</h3>
+    <ol class="steps-list">
+      <li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">認証情報ページ</a>をブラウザで開く</li>
+      <li>上部の「<strong>+ 認証情報を作成</strong>」 → 「<strong>OAuthクライアントID</strong>」</li>
+      <li>アプリケーションの種類 → 「<strong>デスクトップアプリ</strong>」を選択</li>
+      <li>名前 → <code>gws CLI</code>（何でもOK）</li>
+      <li>「<strong>作成</strong>」をクリック</li>
+      <li>表示されたダイアログで「<strong>JSONをダウンロード</strong>」をクリック</li>
+    </ol>
+
+    <h3>4-3. JSONファイルの配置</h3>
+    <p>ダウンロードしたJSONファイルを、GWS CLIが読み込める場所に配置します。</p>
+    <div class="code-block">
+      <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+      <pre><span class="comment"># 配置先ディレクトリを作成</span>
+<span class="command">mkdir</span> <span class="flag">-p</span> ~/.config/gws
+
+<span class="comment"># ダウンロードしたJSONをコピー（ファイル名は実際のものに置き換え）</span>
+<span class="command">cp</span> ~/Downloads/client_secret_*.json ~/.config/gws/client_secret.json</pre>
+    </div>
+  </section>
+
+  <!-- ===== ステップ5 ===== -->
+  <section id="step5">
+    <div class="section-number">Step 5</div>
+    <h2>APIの有効化</h2>
+    <p>使いたいGoogle WorkspaceサービスのAPIを有効にします。</p>
+
+    <div class="tabs">
+      <div class="tab-buttons">
+        <button class="tab-btn active" data-tab="api-cli">コマンドで有効化（推奨）</button>
+        <button class="tab-btn" data-tab="api-console">Cloud Consoleから</button>
+      </div>
+
+      <div class="tab-content active" id="api-cli">
+        <div class="code-block">
+          <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+          <pre><span class="comment"># 主要な4つのAPIを一括で有効化</span>
+<span class="command">gcloud</span> services enable \
+  drive.googleapis.com \
+  gmail.googleapis.com \
+  calendar-json.googleapis.com \
+  sheets.googleapis.com</pre>
+        </div>
+        <p>数秒〜十数秒で完了します。</p>
+      </div>
+
+      <div class="tab-content" id="api-console">
+        <p>ブラウザでやりたい場合は、以下のリンクからそれぞれ「有効にする」をクリック：</p>
+        <ul style="margin:12px 0;padding-left:20px;">
+          <li><a href="https://console.cloud.google.com/apis/library/drive.googleapis.com" target="_blank" rel="noopener">Google Drive API</a></li>
+          <li><a href="https://console.cloud.google.com/apis/library/gmail.googleapis.com" target="_blank" rel="noopener">Gmail API</a></li>
+          <li><a href="https://console.cloud.google.com/apis/library/calendar-json.googleapis.com" target="_blank" rel="noopener">Google Calendar API</a></li>
+          <li><a href="https://console.cloud.google.com/apis/library/sheets.googleapis.com" target="_blank" rel="noopener">Google Sheets API</a></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ステップ6 ===== -->
+  <section id="step6">
+    <div class="section-number">Step 6</div>
+    <h2>ログイン</h2>
+    <p>いよいよ最後のステップ！GWS CLIにログインします。</p>
+
+    <div class="code-block">
+      <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+      <pre><span class="command">gws</span> auth login <span class="flag">--scopes</span> <span class="string">'https://www.googleapis.com/auth/drive,https://www.googleapis.com/auth/gmail.modify,https://www.googleapis.com/auth/calendar,https://www.googleapis.com/auth/spreadsheets'</span></pre>
+    </div>
+
+    <p>ブラウザが自動で開きます。開かない場合は、ターミナルに表示されたURLを手動でブラウザに貼り付けてください。</p>
+
+    <h3>ブラウザでの認証フロー</h3>
+    <ol class="steps-list">
+      <li>Googleアカウントを選択</li>
+      <li>「このアプリはGoogleで確認されていません」と表示される場合：<br><strong>「詳細」→「gws CLI（安全でないページ）に移動」</strong>をクリック</li>
+      <li>各サービスへのアクセスを「<strong>許可</strong>」</li>
+      <li>「認証が完了しました」と表示されたら成功！</li>
+    </ol>
+
+    <div class="alert alert-info">
+      <span class="alert-icon">&#128161;</span>
+      <div>「確認されていません」の警告は、自分で作ったアプリを自分で使うだけなので<strong>安全</strong>です。Google審査は他のユーザーに公開する場合のみ必要です。</div>
+    </div>
+
+    <div class="alert alert-success">
+      <span class="alert-icon">&#10004;</span>
+      <div><strong>成功するとターミナルに以下のように表示されます：</strong><br><code>"status": "success"</code><br><code>"message": "Authentication successful."</code></div>
+    </div>
+  </section>
+
+  <!-- ===== 動作テスト ===== -->
+  <section id="test">
+    <div class="section-number">Test</div>
+    <h2>動作テスト</h2>
+    <p>正しくセットアップできたか確認しましょう。</p>
+
+    <div class="step-card">
+      <h4>Google Driveのファイル一覧を取得</h4>
+      <div class="code-block">
+        <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+        <pre><span class="command">gws</span> drive files list <span class="flag">--params</span> <span class="string">'{"pageSize": 5}'</span></pre>
+      </div>
+      <p style="font-size:14px;color:var(--gray-500)">Driveのファイル5件がJSON形式で表示されればOK！</p>
+    </div>
+
+    <div class="step-card">
+      <h4>Gmailのメール一覧を取得</h4>
+      <div class="code-block">
+        <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+        <pre><span class="command">gws</span> gmail users messages list <span class="flag">--params</span> <span class="string">'{"userId": "me", "maxResults": 3}'</span></pre>
+      </div>
+    </div>
+
+    <div class="step-card">
+      <h4>スプレッドシートを新規作成</h4>
+      <div class="code-block">
+        <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+        <pre><span class="command">gws</span> sheets spreadsheets create <span class="flag">--json</span> <span class="string">'{"properties": {"title": "GWS CLI Test"}}'</span></pre>
+      </div>
+      <p style="font-size:14px;color:var(--gray-500)">Google Driveに「GWS CLI Test」というスプレッドシートが作成されます。</p>
+    </div>
+  </section>
+
+  <!-- ===== 活用例 ===== -->
+  <section id="use-cases">
+    <div class="section-number">Use Cases</div>
+    <h2>活用例</h2>
+    <p>セットアップが完了したら、こんなことができます。</p>
+
+    <div class="use-case-grid">
+      <div class="use-case">
+        <div class="use-case-title">&#128193; Driveにファイルをアップロード</div>
+        <p>ローカルのファイルをGoogle Driveにアップロード。</p>
+        <div class="code-block">
+          <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+          <pre><span class="command">gws</span> drive files create \
+  <span class="flag">--json</span> <span class="string">'{"name": "report.pdf"}'</span> \
+  <span class="flag">--upload</span> ./report.pdf</pre>
+        </div>
+      </div>
+
+      <div class="use-case">
+        <div class="use-case-title">&#9993; Gmailでメール送信</div>
+        <p>コマンドラインからメールを送信。</p>
+        <div class="code-block">
+          <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+          <pre><span class="command">gws</span> gmail users messages send \
+  <span class="flag">--params</span> <span class="string">'{"userId": "me"}'</span> \
+  <span class="flag">--json</span> <span class="string">'{"raw": "BASE64_ENCODED_EMAIL"}'</span></pre>
+        </div>
+      </div>
+
+      <div class="use-case">
+        <div class="use-case-title">&#128202; スプレッドシートにデータ追加</div>
+        <p>Sheetsにデータを追記。売上管理や日報の自動入力に。</p>
+        <div class="code-block">
+          <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+          <pre><span class="command">gws</span> sheets spreadsheets values append \
+  <span class="flag">--params</span> <span class="string">'{"spreadsheetId": "YOUR_SHEET_ID", "range": "Sheet1!A1", "valueInputOption": "USER_ENTERED"}'</span> \
+  <span class="flag">--json</span> <span class="string">'{"values": [["2026-03-13", "売上", 50000]]}'</span></pre>
+        </div>
+      </div>
+
+      <div class="use-case">
+        <div class="use-case-title">&#129302; AI Agent連携（Claude Code / Gemini）</div>
+        <p>AIツールからGWSコマンドを呼び出して、Google Workspaceを自動操作。</p>
+        <div class="code-block">
+          <div class="code-header"><span>Claude Codeでの使用例</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+          <pre><span class="comment"># Claude Codeに話しかけるだけ：</span>
+<span class="string">"Driveから最新の売上レポートを取得して、</span>
+<span class="string"> 内容を要約してSlackに投稿して"</span>
+
+<span class="comment"># → AIがgwsコマンドを使って自動実行</span></pre>
+        </div>
+      </div>
+
+      <div class="use-case">
+        <div class="use-case-title">&#9201; 定期実行（cron / スクリプト）</div>
+        <p>シェルスクリプトと組み合わせて定期タスクを自動化。</p>
+        <div class="code-block">
+          <div class="code-header"><span>auto-backup.sh</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+          <pre><span class="comment">#!/bin/bash</span>
+<span class="comment"># 毎日の自動バックアップスクリプト</span>
+
+<span class="comment"># 今日の日付でフォルダ名を作成</span>
+<span class="command">DATE</span>=$(date +%Y-%m-%d)
+
+<span class="comment"># ローカルのデータをDriveにアップロード</span>
+<span class="command">gws</span> drive files create \
+  <span class="flag">--json</span> <span class="string">"{\"name\": \"backup-${DATE}.zip\"}"</span> \
+  <span class="flag">--upload</span> ./backup.zip
+
+<span class="command">echo</span> <span class="string">"Backup completed: ${DATE}"</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-info">
+      <span class="alert-icon">&#128161;</span>
+      <div><strong>もっと知りたい？</strong> <code>gws schema drive.files.list</code> のように <code>gws schema</code> コマンドで、各APIのパラメーターやレスポンス形式を確認できます。</div>
+    </div>
+  </section>
+
+  <!-- ===== トラブルシューティング ===== -->
+  <section id="troubleshoot">
+    <div class="section-number">Troubleshooting</div>
+    <h2>トラブルシューティング</h2>
+    <p>よくあるエラーと解決方法をまとめました。</p>
+
+    <div class="troubleshoot">
+      <div class="troubleshoot-item">
+        <div class="troubleshoot-header" onclick="toggleTroubleshoot(this)">
+          <span><span class="error-tag">403</span>アクセスをブロック: GWSはGoogleの審査プロセスを完了していません</span>
+          <span class="troubleshoot-arrow">&#9660;</span>
+        </div>
+        <div class="troubleshoot-body">
+          <p><strong>原因:</strong> OAuth同意画面で、自分のメールアドレスがテストユーザーに追加されていない。</p>
+          <p><strong>解決方法:</strong></p>
+          <ol style="padding-left:20px;margin:8px 0;">
+            <li><a href="https://console.cloud.google.com/apis/credentials/consent" target="_blank" rel="noopener">OAuth同意画面</a>を開く</li>
+            <li>「テストユーザー」セクションへ</li>
+            <li>「+ ADD USERS」で自分のGmailアドレスを追加</li>
+            <li>保存してから、再度 <code>gws auth login</code> を実行</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="troubleshoot-item">
+        <div class="troubleshoot-header" onclick="toggleTroubleshoot(this)">
+          <span><span class="error-tag">400</span>invalid_scope: Some requested scopes were invalid</span>
+          <span class="troubleshoot-arrow">&#9660;</span>
+        </div>
+        <div class="troubleshoot-body">
+          <p><strong>原因:</strong> 使おうとしているAPIが、Google Cloudプロジェクトで有効化されていない。</p>
+          <p><strong>解決方法:</strong></p>
+          <div class="code-block">
+            <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+            <pre><span class="command">gcloud</span> services enable \
+  drive.googleapis.com \
+  gmail.googleapis.com \
+  calendar-json.googleapis.com \
+  sheets.googleapis.com</pre>
+          </div>
+          <p>有効化後、再度 <code>gws auth login</code> を実行してください。</p>
+        </div>
+      </div>
+
+      <div class="troubleshoot-item">
+        <div class="troubleshoot-header" onclick="toggleTroubleshoot(this)">
+          <span><span class="error-tag">Error</span>gcloud: command not found</span>
+          <span class="troubleshoot-arrow">&#9660;</span>
+        </div>
+        <div class="troubleshoot-body">
+          <p><strong>原因:</strong> gcloud CLIのPATHが通っていない、またはターミナルを再起動していない。</p>
+          <p><strong>解決方法:</strong></p>
+          <ol style="padding-left:20px;margin:8px 0;">
+            <li>ターミナルを一度閉じて、新しいターミナルを開く</li>
+            <li>それでもダメなら、手動でPATHを追加：</li>
+          </ol>
+          <div class="code-block">
+            <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+            <pre><span class="command">source</span> ~/google-cloud-sdk/path.zsh.inc
+<span class="comment"># bash の場合:</span>
+<span class="command">source</span> ~/google-cloud-sdk/path.bash.inc</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="troubleshoot-item">
+        <div class="troubleshoot-header" onclick="toggleTroubleshoot(this)">
+          <span><span class="error-tag">Error</span>gws: command not found</span>
+          <span class="troubleshoot-arrow">&#9660;</span>
+        </div>
+        <div class="troubleshoot-body">
+          <p><strong>原因:</strong> GWS CLIのPATHが通っていない。</p>
+          <p><strong>解決方法:</strong></p>
+          <div class="code-block">
+            <div class="code-header"><span>ターミナル</span><button class="code-copy" onclick="copyCode(this)">コピー</button></div>
+            <pre><span class="comment"># gwsがどこにあるか確認</span>
+<span class="command">which</span> gws
+<span class="command">ls</span> ~/bin/gws
+
+<span class="comment"># PATHに追加（まだの場合）</span>
+<span class="command">echo</span> <span class="string">'export PATH="$HOME/bin:$PATH"'</span> >> ~/.zshrc
+<span class="command">source</span> ~/.zshrc</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="troubleshoot-item">
+        <div class="troubleshoot-header" onclick="toggleTroubleshoot(this)">
+          <span><span class="error-tag">Error</span>ブラウザが自動で開かない</span>
+          <span class="troubleshoot-arrow">&#9660;</span>
+        </div>
+        <div class="troubleshoot-body">
+          <p><strong>原因:</strong> 環境によってはブラウザが自動起動しないことがあります。</p>
+          <p><strong>解決方法:</strong> ターミナルに表示されている <code>https://accounts.google.com/o/oauth2/...</code> で始まるURLを、手動でブラウザのアドレスバーにコピー＆ペーストして開いてください。</p>
+        </div>
+      </div>
+
+      <div class="troubleshoot-item">
+        <div class="troubleshoot-header" onclick="toggleTroubleshoot(this)">
+          <span><span class="error-tag">Error</span>redirect_uri_mismatch</span>
+          <span class="troubleshoot-arrow">&#9660;</span>
+        </div>
+        <div class="troubleshoot-body">
+          <p><strong>原因:</strong> OAuthクライアントの種類が「デスクトップアプリ」ではなく「ウェブアプリ」で作成されている。</p>
+          <p><strong>解決方法:</strong></p>
+          <ol style="padding-left:20px;margin:8px 0;">
+            <li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">認証情報ページ</a>で既存のクライアントを削除</li>
+            <li>新しく「<strong>デスクトップアプリ</strong>」としてクライアントを作成し直す</li>
+            <li>新しいJSONをダウンロードして <code>~/.config/gws/client_secret.json</code> に配置</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- フッター -->
+<footer>
+  <p>Google Workspace CLI Setup Guide</p>
+  <p style="margin-top:8px">GWS CLI is <a href="https://github.com/googleworkspace/cli" target="_blank" rel="noopener">open source</a> &mdash; not an officially supported Google product.</p>
+</footer>
+
+<script>
+// スクロール進捗バー
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('navProgress').style.width = pct + '%';
+});
+
+// タブ切り替え
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const tabs = btn.closest('.tabs');
+    tabs.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    tabs.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    tabs.querySelector('#' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// コードコピー
+function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'OK!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'コピー'; btn.classList.remove('copied'); }, 1500);
+  });
+}
+
+// トラブルシューティング開閉
+function toggleTroubleshoot(header) {
+  header.closest('.troubleshoot-item').classList.toggle('open');
+}
+</script>
+</body>
+</html>
